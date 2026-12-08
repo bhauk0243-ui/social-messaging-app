@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#d92662" />
-    <meta name="description" content="Doston se connect karo, posts share karo aur direct message bhejo. Register mein sirf naam aur age lagta hai." />
+    <meta name="description" content="Doston se connect karo, posts share karo aur direct message bhejo. Register mein naam, age aur password lagta hai." />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -407,6 +407,29 @@
       .btn-retake { flex: 1; border: 1.5px solid rgba(255,255,255,.35); background: transparent; color: #fff; font-weight: 800; border-radius: 999px; padding: 12px; font-size: 14.5px; }
       .btn-send-photo { flex: 2; border: 0; background: var(--accent); color: #fff; font-weight: 800; border-radius: 999px; padding: 12px; font-size: 14.5px; }
       .btn-send-photo:disabled { opacity: .55; }
+
+      /* ---------- DP, presence, notifications ---------- */
+      img.avatar { object-fit: cover; }
+      .avatar-wrap { position: relative; display: inline-flex; flex: none; }
+      .online-dot {
+        position: absolute; right: -1px; bottom: -1px; width: 13px; height: 13px;
+        border-radius: 50%; background: #22c55e; border: 2.5px solid var(--surface);
+      }
+      .online-txt { color: #16a34a; font-weight: 700; }
+      @media (prefers-color-scheme: dark) { .online-txt { color: #4ade80; } }
+      .btn-dp {
+        border: 1.5px solid var(--line); background: var(--surface); border-radius: 999px;
+        padding: 10px 22px; font-weight: 700; font-size: 14px; color: var(--accent);
+      }
+      .notif-item {
+        display: flex; align-items: center; gap: 12px; background: var(--surface);
+        border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px;
+      }
+      .notif-item.unread { background: var(--accent-soft); border-color: transparent; }
+      .notif-item .nbody { flex: 1; min-width: 0; font-size: 14.5px; line-height: 1.45; }
+      .notif-item .ntime { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+      .notif-enable { margin-bottom: 14px; }
+      .typing-dots { font-style: italic; }
     </style>
   </head>
   <body>
@@ -419,7 +442,7 @@
           <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
         </div>
         <h1>Social Messaging</h1>
-        <p class="sub">Doston se connect karo, posts share karo aur direct message bhejo. Register mein sirf naam aur age lagta hai — koi email ya password nahi.</p>
+        <p class="sub">Doston se connect karo, posts share karo aur direct message bhejo. Register ke liye naam, age aur ek password lagega — login bhi naam + password se hoga.</p>
         <div class="auth-tabs" role="tablist">
           <button id="tabBtnRegister" class="active" type="button">Register</button>
           <button id="tabBtnLogin" type="button">Login</button>
@@ -434,6 +457,10 @@
             <label for="regAge">Age (umar)</label>
             <input id="regAge" type="number" inputmode="numeric" placeholder="e.g. 19" min="5" max="120" />
           </div>
+          <div class="field">
+            <label for="regPass">Password banao</label>
+            <input id="regPass" type="password" placeholder="Kam se kam 4 akshar" maxlength="64" autocomplete="new-password" />
+          </div>
           <button class="btn-primary" id="registerBtn" type="submit">Account banao</button>
         </form>
 
@@ -442,12 +469,29 @@
             <label for="loginName">Apna naam likho</label>
             <input id="loginName" type="text" placeholder="Jo naam register kiya tha" maxlength="30" />
           </div>
+          <div class="field">
+            <label for="loginPass">Password</label>
+            <input id="loginPass" type="password" placeholder="Apna password" maxlength="64" autocomplete="current-password" />
+          </div>
           <button class="btn-primary" id="loginBtn" type="submit">Login karo</button>
+        </form>
+
+        <form id="setPassForm" autocomplete="off" hidden>
+          <p class="sub" style="margin-bottom:14px">Tumhara account purana hai — ismein abhi password nahi hai. Pehle ek password set kar do, phir seedha login ho jayega. Aage se login naam + password se hoga.</p>
+          <div class="field">
+            <label for="setPassNew">Naya password</label>
+            <input id="setPassNew" type="password" placeholder="Kam se kam 4 akshar" maxlength="64" autocomplete="new-password" />
+          </div>
+          <div class="field">
+            <label for="setPassConfirm">Password dobara likho</label>
+            <input id="setPassConfirm" type="password" placeholder="Wahi password dobara" maxlength="64" autocomplete="new-password" />
+          </div>
+          <button class="btn-primary" id="setPassBtn" type="submit">Password set karke login karo</button>
         </form>
 
         <p class="auth-err" id="authErr"></p>
         <p class="auth-restoring" id="authRestoring" hidden>Saved login mil gaya — app khul raha hai…</p>
-        <p class="auth-note">Ek baar login karne ke baad app tumhe isi phone par login rakhega — dobara naam likhne ki zaroorat nahi. Bahar nikalna ho to Profile tab se Logout karo.</p>
+        <p class="auth-note">Password database mein hash karke save hota hai — plain text mein nahi. Ek baar login karne ke baad app tumhe isi phone par login rakhega. Bahar nikalna ho to Profile tab se Logout karo.</p>
 
         <div class="install-wrap">
           <button class="btn-install" id="installBtn" type="button">
@@ -508,6 +552,12 @@
           <div id="chatList"></div>
         </section>
 
+        <section id="tab-notif" hidden>
+          <h2 class="section-title">Notifications</h2>
+          <button class="btn-msg notif-enable" id="notifEnableBtn" type="button">Phone notifications on karo</button>
+          <div id="notifList"></div>
+        </section>
+
         <section id="tab-profile" hidden>
           <div id="profileWrap"></div>
         </section>
@@ -526,6 +576,11 @@
           <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
           Chats
           <span class="nav-badge" id="chatBadge" hidden>0</span>
+        </button>
+        <button id="nav-notif" type="button">
+          <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          Alerts
+          <span class="nav-badge" id="notifBadge" hidden>0</span>
         </button>
         <button id="nav-profile" type="button">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.9-4 4.2-6.2 8-6.2s7.1 2.2 8 6.2"/></svg>
@@ -627,8 +682,15 @@
       var unsubs = [];               // main listeners
       var currentTab = "feed";
       var profileUserId = null;      // whose profile is shown
-      var thread = null;             // {chatId, otherId, unsub}
+      var thread = null;             // {chatId, otherId, unsub, userUnsub, chatUnsub}
       var connErrorShown = false;
+      var presenceTimer = null;
+      var pendingLegacy = null;      // old account (no password yet) waiting to set one
+      var notificationsCache = [];   // [{id, ...}]
+      var notifSeenIds = {};         // notification ids already seen (for phone alerts)
+      var notifFirstLoad = true;
+      var threadTyping = false;      // other person is typing in the open thread
+      var myTypingTimer = null, myTypingOn = false;
 
       /* ---------------- helpers ---------------- */
       function $(id) { return document.getElementById(id); }
@@ -649,8 +711,23 @@
         if (parts.length > 1) s += parts[parts.length - 1].charAt(0);
         return s.toUpperCase();
       }
-      function avatarHtml(name, size) {
+      function avatarHtml(name, size, photo) {
+        if (photo) return '<img class="avatar ' + size + '" src="' + esc(photo) + '" alt="" loading="lazy" />';
         return '<span class="avatar ' + size + '" style="background:' + colorFor(name) + '">' + esc(initials(name)) + "</span>";
+      }
+      function isOnline(u) {
+        if (!u || !u.online || !u.lastSeen || !u.lastSeen.toMillis) return false;
+        return Date.now() - u.lastSeen.toMillis() < 120000;
+      }
+      function avatarWithDot(u, size) {
+        var inner = avatarHtml(u.name, size, u.photo);
+        if (isOnline(u)) return '<span class="avatar-wrap">' + inner + '<span class="online-dot"></span></span>';
+        return inner;
+      }
+      function lastSeenText(u) {
+        if (isOnline(u)) return "Online hai";
+        if (u && u.lastSeen) return "Last seen " + fmtTime(u.lastSeen);
+        return "";
       }
       function fmtTime(ts) {
         if (!ts) return "abhi";
@@ -693,12 +770,68 @@
       }
       function dbErr(err) { showConnError(err); toast("Kuch gadbad ho gayi — dobara try karo", true); }
 
+      /* ---------------- password hashing ---------------- */
+      // Password kabhi plain text mein save nahi hota — random salt ke saath
+      // SHA-256 hash karke save hota hai. Login par wahi hash match hota hai.
+      function makeSalt() {
+        var chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+        var s = "";
+        for (var i = 0; i < 16; i++) s += chars.charAt(Math.floor(Math.random() * chars.length));
+        return s;
+      }
+      function hashPassword(password, salt) {
+        var data = salt + "::" + password;
+        if (window.crypto && crypto.subtle && crypto.subtle.digest) {
+          return crypto.subtle.digest("SHA-256", new TextEncoder().encode(data)).then(function (buf) {
+            var bytes = new Uint8Array(buf), hex = "";
+            for (var i = 0; i < bytes.length; i++) {
+              var h = bytes[i].toString(16);
+              if (h.length < 2) h = "0" + h;
+              hex += h;
+            }
+            return hex;
+          }).catch(function () { return fallbackHash(data); });
+        }
+        return Promise.resolve(fallbackHash(data));
+      }
+      function fallbackHash(data) {
+        // Sirf tab jab SHA-256 available na ho — phir bhi plain text nahi bachta.
+        var h1 = 0xdeadbeef, h2 = 0x41c6ce57, i, ch, r;
+        for (r = 0; r < 60; r++) {
+          for (i = 0; i < data.length; i++) {
+            ch = data.charCodeAt(i);
+            h1 = Math.imul(h1 ^ ch, 2654435761);
+            h2 = Math.imul(h2 ^ ch, 1597334677);
+          }
+          h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+          h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+        }
+        return ("0000000" + (h2 >>> 0).toString(16)).slice(-8) + ("0000000" + (h1 >>> 0).toString(16)).slice(-8);
+      }
+
+      /* ---------------- presence + notifications ---------------- */
+      function setPresence(online) {
+        if (!db || !me) return;
+        db.collection("users").doc(me.id).update({
+          online: !!online, lastSeen: FV.serverTimestamp()
+        }).catch(function () {});
+      }
+      function notify(toId, type, text) {
+        if (!db || !me || !toId || toId === me.id) return;
+        db.collection("users").doc(toId).collection("notifications").add({
+          type: type, fromId: me.id, fromName: me.name, text: text,
+          read: false, createdAt: FV.serverTimestamp()
+        }).catch(function () {});
+      }
+
       /* ---------------- auth ---------------- */
       function setAuthTab(which) {
         $("tabBtnRegister").classList.toggle("active", which === "register");
         $("tabBtnLogin").classList.toggle("active", which === "login");
         $("registerForm").hidden = which !== "register";
         $("loginForm").hidden = which !== "login";
+        $("setPassForm").hidden = true;
+        pendingLegacy = null;
         $("authErr").textContent = "";
       }
       $("tabBtnRegister").addEventListener("click", function () { setAuthTab("register"); });
@@ -711,10 +844,13 @@
         if (!db) { authError("Firebase load nahi hua — net check karke page refresh karo."); return; }
         var name = $("regName").value.trim().replace(/\s+/g, " ");
         var age = parseInt($("regAge").value, 10);
+        var pass = $("regPass").value;
         if (name.length < 2) { authError("Naam kam se kam 2 akshar ka hona chahiye."); return; }
         if (!age || age < 5 || age > 120) { authError("Sahi age likho (5–120)."); return; }
+        if (!pass || pass.length < 4) { authError("Password kam se kam 4 akshar ka rakho."); return; }
         var btn = $("registerBtn");
         btn.disabled = true; btn.textContent = "Account ban raha hai…";
+        var salt = makeSalt();
         db.collection("users").where("nameLower", "==", name.toLowerCase()).limit(1).get()
           .then(function (snap) {
             if (!snap.empty) {
@@ -722,15 +858,18 @@
               authError("Is naam se account pehle se hai. Login tab se login karo.");
               return null;
             }
-            return db.collection("users").add({
-              name: name, nameLower: name.toLowerCase(), age: age,
-              following: [], followers: [],
-              createdAt: FV.serverTimestamp()
+            return hashPassword(pass, salt).then(function (hash) {
+              return db.collection("users").add({
+                name: name, nameLower: name.toLowerCase(), age: age,
+                passHash: hash, passSalt: salt,
+                following: [], followers: [],
+                createdAt: FV.serverTimestamp()
+              });
             });
           })
           .then(function (ref) {
             if (!ref) return;
-            startSession({ id: ref.id, name: name, age: age, following: [], followers: [] });
+            startSession({ id: ref.id, name: name, age: age, photo: "", following: [], followers: [] });
             toast("Welcome, " + name + "!");
           })
           .catch(function (err) {
@@ -744,25 +883,72 @@
         ev.preventDefault();
         if (!db) { authError("Firebase load nahi hua — net check karke page refresh karo."); return; }
         var name = $("loginName").value.trim().replace(/\s+/g, " ");
+        var pass = $("loginPass").value;
         if (name.length < 2) { authError("Apna registered naam likho."); return; }
         var btn = $("loginBtn");
         btn.disabled = true; btn.textContent = "Login ho raha hai…";
         db.collection("users").where("nameLower", "==", name.toLowerCase()).limit(1).get()
           .then(function (snap) {
-            btn.disabled = false; btn.textContent = "Login karo";
             if (snap.empty) {
+              btn.disabled = false; btn.textContent = "Login karo";
               authError("Is naam se koi account nahi mila. Pehle Register karo.");
-              return;
+              return null;
             }
             var doc = snap.docs[0], d = doc.data();
-            startSession({ id: doc.id, name: d.name, age: d.age, following: d.following || [], followers: d.followers || [] });
-            toast("Welcome back, " + d.name + "!");
+            var user = { id: doc.id, name: d.name, age: d.age, photo: d.photo || "", following: d.following || [], followers: d.followers || [] };
+            if (!d.passHash) {
+              // Purana account — password abhi set nahi hai. Set karne ka form dikhao.
+              btn.disabled = false; btn.textContent = "Login karo";
+              pendingLegacy = user;
+              $("loginForm").hidden = true;
+              $("setPassForm").hidden = false;
+              $("setPassNew").value = ""; $("setPassConfirm").value = "";
+              authError("");
+              return null;
+            }
+            if (!pass) {
+              btn.disabled = false; btn.textContent = "Login karo";
+              authError("Password likho.");
+              return null;
+            }
+            return hashPassword(pass, d.passSalt || "").then(function (hash) {
+              btn.disabled = false; btn.textContent = "Login karo";
+              if (hash !== d.passHash) {
+                authError("Password galat hai. Dobara try karo.");
+                return;
+              }
+              startSession(user);
+              toast("Welcome back, " + d.name + "!");
+            });
           })
           .catch(function (err) {
             btn.disabled = false; btn.textContent = "Login karo";
             showConnError(err);
             authError("Login nahi ho paya. Net ya database rules check karo.");
           });
+      });
+
+      $("setPassForm").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        if (!db || !pendingLegacy) return;
+        var p1 = $("setPassNew").value, p2 = $("setPassConfirm").value;
+        if (!p1 || p1.length < 4) { authError("Password kam se kam 4 akshar ka rakho."); return; }
+        if (p1 !== p2) { authError("Dono password ek jaise nahi hain."); return; }
+        var btn = $("setPassBtn");
+        btn.disabled = true; btn.textContent = "Password set ho raha hai…";
+        var salt = makeSalt(), user = pendingLegacy;
+        hashPassword(p1, salt).then(function (hash) {
+          return db.collection("users").doc(user.id).update({ passHash: hash, passSalt: salt });
+        }).then(function () {
+          btn.disabled = false; btn.textContent = "Password set karke login karo";
+          pendingLegacy = null;
+          startSession(user);
+          toast("Password set ho gaya — welcome back, " + user.name + "!");
+        }).catch(function (err) {
+          btn.disabled = false; btn.textContent = "Password set karke login karo";
+          showConnError(err);
+          authError("Password set nahi ho paya. Dobara try karo.");
+        });
       });
 
       /* ---------------- session ---------------- */
@@ -788,21 +974,28 @@
         profileUserId = me.id;
         $("authView").hidden = true;
         $("appView").hidden = false;
-        $("composerAvatar").innerHTML = avatarHtml(me.name, "sm");
+        $("composerAvatar").innerHTML = avatarHtml(me.name, "sm", me.photo);
         attachListeners();
+        setPresence(true);
+        if (presenceTimer) clearInterval(presenceTimer);
+        presenceTimer = setInterval(function () { setPresence(true); }, 30000);
         switchTab("feed");
       }
       function endSession() {
+        setPresence(false);
+        if (presenceTimer) { clearInterval(presenceTimer); presenceTimer = null; }
         clearSavedLogin();
         unsubs.forEach(function (u) { try { u(); } catch (e) {} });
         unsubs = [];
         Object.keys(commentUnsubs).forEach(function (k) { try { commentUnsubs[k](); } catch (e) {} });
         commentUnsubs = {}; commentsCache = {};
+        notificationsCache = []; notifSeenIds = {}; notifFirstLoad = true;
         closeThread();
         me = null; usersById = {}; postsCache = []; chatsCache = [];
         $("appView").hidden = true;
         $("authView").hidden = false;
-        $("loginName").value = ""; $("regName").value = ""; $("regAge").value = "";
+        $("loginName").value = ""; $("loginPass").value = "";
+        $("regName").value = ""; $("regAge").value = ""; $("regPass").value = "";
         setAuthTab("login");
       }
 
@@ -811,8 +1004,9 @@
         unsubs.push(db.collection("users").doc(me.id).onSnapshot(function (doc) {
           if (!doc.exists) return;
           var d = doc.data();
-          me.name = d.name; me.age = d.age;
+          me.name = d.name; me.age = d.age; me.photo = d.photo || "";
           me.following = d.following || []; me.followers = d.followers || [];
+          $("composerAvatar").innerHTML = avatarHtml(me.name, "sm", me.photo);
           if (currentTab === "people") renderPeople();
           if (currentTab === "profile") renderProfile();
         }, dbErr));
@@ -846,6 +1040,75 @@
           updateChatBadge();
           if (currentTab === "chats") renderChatList();
         }, dbErr));
+
+        // my notifications
+        unsubs.push(db.collection("users").doc(me.id).collection("notifications")
+          .orderBy("createdAt", "desc").limit(50).onSnapshot(function (snap) {
+            var fresh = [];
+            notificationsCache = [];
+            snap.forEach(function (doc) { var d = doc.data(); d.id = doc.id; notificationsCache.push(d); });
+            notificationsCache.forEach(function (n) {
+              if (!notifSeenIds[n.id]) { notifSeenIds[n.id] = true; if (!n.read) fresh.push(n); }
+            });
+            if (!notifFirstLoad && fresh.length && "Notification" in window && Notification.permission === "granted") {
+              fresh.forEach(function (n) {
+                try { new Notification("Social Messaging", { body: n.text }); } catch (e) {}
+              });
+            }
+            notifFirstLoad = false;
+            updateNotifBadge();
+            if (currentTab === "notif") renderNotifications();
+          }, function () {}));
+      }
+
+      function updateNotifBadge() {
+        var total = 0;
+        notificationsCache.forEach(function (n) { if (!n.read) total++; });
+        var badge = $("notifBadge");
+        badge.hidden = total === 0;
+        badge.textContent = total > 99 ? "99+" : total;
+      }
+
+      function renderNotifications() {
+        var list = $("notifList");
+        if (!notificationsCache.length) {
+          list.innerHTML = '<div class="empty"><strong>Abhi koi notification nahi</strong>Jab koi tumhari post like karega, comment karega, follow karega ya message bhejega, to yahan khabar milegi.</div>';
+          return;
+        }
+        list.innerHTML = notificationsCache.map(function (n) {
+          var from = usersById[n.fromId];
+          var fromName = from ? from.name : (n.fromName || "Member");
+          var fromPhoto = from ? from.photo : "";
+          return '<div class="notif-item' + (n.read ? "" : " unread") + '">' +
+            avatarHtml(fromName, "sm", fromPhoto) +
+            '<div class="nbody">' + esc(n.text) +
+            '<span class="ntime">' + fmtTime(n.createdAt) + "</span></div></div>";
+        }).join("");
+      }
+
+      function markNotificationsRead() {
+        var batch = null;
+        notificationsCache.forEach(function (n) {
+          if (n.read) return;
+          if (!batch) batch = db.batch();
+          batch.update(db.collection("users").doc(me.id).collection("notifications").doc(n.id), { read: true });
+        });
+        if (batch) batch.commit().catch(function () {});
+      }
+
+      $("notifEnableBtn").addEventListener("click", function () {
+        if (!("Notification" in window)) { toast("Is browser mein phone notifications support nahi hain", true); return; }
+        Notification.requestPermission().then(function (p) {
+          if (p === "granted") toast("Phone notifications on ho gaye!");
+          else toast("Permission nahi mili — browser settings se allow karo", true);
+          refreshNotifBtn();
+        });
+      });
+      function refreshNotifBtn() {
+        var btn = $("notifEnableBtn");
+        if (!btn) return;
+        if (!("Notification" in window)) { btn.hidden = true; return; }
+        btn.hidden = Notification.permission === "granted";
       }
 
       function updateChatBadge() {
@@ -859,19 +1122,21 @@
       /* ---------------- tabs ---------------- */
       function switchTab(tab) {
         currentTab = tab;
-        ["feed", "people", "chats", "profile"].forEach(function (t) {
+        ["feed", "people", "chats", "notif", "profile"].forEach(function (t) {
           $("tab-" + t).hidden = t !== tab;
           $("nav-" + t).classList.toggle("active", t === tab);
         });
         if (tab === "feed") renderFeed();
         if (tab === "people") renderPeople();
         if (tab === "chats") renderChatList();
+        if (tab === "notif") { renderNotifications(); refreshNotifBtn(); markNotificationsRead(); }
         if (tab === "profile") renderProfile();
         window.scrollTo(0, 0);
       }
       $("nav-feed").addEventListener("click", function () { switchTab("feed"); });
       $("nav-people").addEventListener("click", function () { switchTab("people"); });
       $("nav-chats").addEventListener("click", function () { switchTab("chats"); });
+      $("nav-notif").addEventListener("click", function () { switchTab("notif"); });
       $("nav-profile").addEventListener("click", function () { profileUserId = me.id; switchTab("profile"); });
 
       /* ---------------- feed ---------------- */
@@ -900,9 +1165,10 @@
         var liked = (p.likes || []).indexOf(me.id) !== -1;
         var author = usersById[p.authorId];
         var authorName = author ? author.name : p.authorName;
+        var authorPhoto = author ? author.photo : "";
         var html = '<article class="post" data-post="' + p.id + '">' +
           '<div class="post-head">' +
-            '<span data-act="profile" data-user="' + p.authorId + '" style="cursor:pointer">' + avatarHtml(authorName, "md") + "</span>" +
+            '<span data-act="profile" data-user="' + p.authorId + '" style="cursor:pointer">' + avatarHtml(authorName, "md", authorPhoto) + "</span>" +
             '<div class="who"><b data-act="profile" data-user="' + p.authorId + '" style="cursor:pointer">' + esc(authorName) + "</b>" +
             "<span>" + fmtTime(p.createdAt) + "</span></div>" +
           "</div>" +
@@ -915,7 +1181,8 @@
         if (openComments[p.id]) {
           html += '<div class="comments"><div class="comment-list">';
           (commentsCache[p.id] || []).forEach(function (c) {
-            html += '<div class="comment">' + avatarHtml(c.authorName, "sm") +
+            var cu = usersById[c.authorId];
+            html += '<div class="comment">' + avatarHtml(c.authorName, "sm", cu ? cu.photo : "") +
               '<div class="cbody"><b>' + esc(c.authorName) + "</b>" + esc(c.text) + "</div>" +
               '<span class="ctime">' + fmtTime(c.createdAt) + "</span></div>";
           });
@@ -989,6 +1256,9 @@
         db.collection("posts").doc(postId).collection("comments").add({
           authorId: me.id, authorName: me.name, text: text, createdAt: FV.serverTimestamp()
         }).then(function () {
+          var post = null;
+          postsCache.forEach(function (p) { if (p.id === postId) post = p; });
+          if (post) notify(post.authorId, "comment", me.name + " ne tumhari post par comment kiya: " + text.slice(0, 60));
           return db.collection("posts").doc(postId).update({ commentsCount: FV.increment(1) });
         }).catch(dbErr);
       });
@@ -1000,6 +1270,8 @@
         var liked = (post.likes || []).indexOf(me.id) !== -1;
         db.collection("posts").doc(postId).update({
           likes: liked ? FV.arrayRemove(me.id) : FV.arrayUnion(me.id)
+        }).then(function () {
+          if (!liked) notify(post.authorId, "like", me.name + " ne tumhari post like ki");
         }).catch(dbErr);
       }
 
@@ -1024,9 +1296,10 @@
         list.innerHTML = shown.map(function (id) {
           var u = usersById[id];
           var f = isFollowing(id);
+          var status = isOnline(u) ? ' &middot; <span class="online-txt">Online</span>' : "";
           return '<div class="person">' +
-            '<span data-person="' + id + '" style="cursor:pointer">' + avatarHtml(u.name, "md") + "</span>" +
-            '<div class="who" data-person="' + id + '"><b>' + esc(u.name) + "</b><span>Age " + esc(u.age) + " &middot; " + (u.followers || []).length + " followers</span></div>" +
+            '<span data-person="' + id + '" style="cursor:pointer">' + avatarWithDot(u, "md") + "</span>" +
+            '<div class="who" data-person="' + id + '"><b>' + esc(u.name) + "</b><span>Age " + esc(u.age) + " &middot; " + (u.followers || []).length + " followers" + status + "</span></div>" +
             '<div class="person-btns">' +
               '<button type="button" class="btn-msg" data-msg="' + id + '">Message</button>' +
               '<button type="button" class="btn-follow' + (f ? " following" : "") + '" data-follow="' + id + '">' + (f ? "Following" : "Follow") + "</button>" +
@@ -1053,28 +1326,32 @@
         batch.update(db.collection("users").doc(targetId), {
           followers: following ? FV.arrayRemove(me.id) : FV.arrayUnion(me.id)
         });
-        batch.commit().catch(dbErr);
+        batch.commit().then(function () {
+          if (!following) notify(targetId, "follow", me.name + " ne tumhe follow kiya");
+        }).catch(dbErr);
       }
 
       /* ---------------- profile ---------------- */
       function renderProfile() {
         var wrap = $("profileWrap");
         var u = usersById[profileUserId];
-        if (profileUserId === me.id) u = { id: me.id, name: me.name, age: me.age, following: me.following, followers: me.followers };
+        if (profileUserId === me.id) u = { id: me.id, name: me.name, age: me.age, photo: me.photo, following: me.following, followers: me.followers };
         if (!u) { wrap.innerHTML = '<div class="empty"><strong>Profile nahi mila</strong></div>'; return; }
         var isMe = u.id === me.id;
         var f = !isMe && isFollowing(u.id);
         var myPosts = postsCache.filter(function (p) { return p.authorId === u.id; });
-        var html = '<div class="profile-card">' + avatarHtml(u.name, "lg") +
+        var statusLine = isMe ? "" : (lastSeenText(u) ? ' &middot; ' + esc(lastSeenText(u)) : "");
+        var html = '<div class="profile-card">' + avatarHtml(u.name, "lg", u.photo) +
           "<h2>" + esc(u.name) + "</h2>" +
-          '<p class="age-line">Age ' + esc(u.age) + "</p>" +
+          '<p class="age-line">Age ' + esc(u.age) + statusLine + "</p>" +
           '<div class="profile-stats">' +
             "<div><b>" + myPosts.length + "</b><span>Posts</span></div>" +
             "<div><b>" + (u.followers || []).length + "</b><span>Followers</span></div>" +
             "<div><b>" + (u.following || []).length + "</b><span>Following</span></div>" +
           "</div>";
         if (isMe) {
-          html += '<div class="profile-install">' +
+          html += '<div class="profile-actions"><button type="button" class="btn-dp" id="dpBtn">' + (me.photo ? "DP badlo" : "DP lagao") + '</button></div>' +
+            '<div class="profile-install">' +
             '<button type="button" class="btn-install" id="installBtnProfile">' + DL_ICON + 'App phone mein install karo</button>' +
             '<p class="install-done" id="installDoneProfile" hidden>' + CHECK_ICON + 'App install hai — home screen se kholo</p></div>' +
             '<div class="profile-actions"><button type="button" class="btn-logout" id="logoutBtn">Logout</button></div>';
@@ -1093,6 +1370,8 @@
         wrap.innerHTML = html;
         var lo = $("logoutBtn");
         if (lo) lo.addEventListener("click", endSession);
+        var dp = $("dpBtn");
+        if (dp) dp.addEventListener("click", function () { openCamera("dp"); });
         wireInstall($("installBtnProfile"), $("installDoneProfile"), null);
       }
 
@@ -1115,7 +1394,7 @@
           var unread = (c.unread && c.unread[me.id]) || 0;
           var preview = c.lastText ? (c.lastSender === me.id ? "Tum: " : "") + c.lastText : "Chat shuru karo";
           return '<button type="button" class="chat-row" data-chat="' + oid + '">' +
-            avatarHtml(oname, "md") +
+            avatarWithDot(ou || { name: oname }, "md") +
             '<span class="who"><b>' + esc(oname) + "</b><span>" + esc(preview) + "</span></span>" +
             '<span class="meta"><time>' + fmtClock(c.lastAt) + "</time>" +
             (unread ? '<span class="unread-dot">' + unread + "</span>" : "") + "</span></button>";
@@ -1127,6 +1406,25 @@
         var row = ev.target.closest("[data-chat]");
         if (row) openThread(row.getAttribute("data-chat"));
       });
+
+      function updateThreadMeta() {
+        if (!thread) return;
+        var ou = usersById[thread.otherId];
+        var el = $("threadMeta");
+        if (threadTyping) {
+          el.innerHTML = '<span class="typing-dots">typing…</span>';
+        } else if (ou) {
+          el.textContent = lastSeenText(ou) || ("Age " + ou.age);
+        }
+      }
+      function setMyTyping(on) {
+        if (!thread || !db) return;
+        if (on === myTypingOn) return;
+        myTypingOn = on;
+        var upd = {};
+        upd["typing." + me.id] = on;
+        db.collection("chats").doc(thread.chatId).update(upd).catch(function () {});
+      }
 
       function openThread(otherId) {
         var ou = usersById[otherId];
@@ -1143,12 +1441,28 @@
           ref.set({ unread: u }, { merge: true }).catch(function () {});
         });
 
-        thread = { chatId: cid, otherId: otherId, unsub: null };
-        $("threadAvatar").innerHTML = avatarHtml(ou.name, "sm");
+        thread = { chatId: cid, otherId: otherId, unsub: null, userUnsub: null, chatUnsub: null };
+        threadTyping = false; myTypingOn = false;
+        $("threadAvatar").innerHTML = avatarWithDot(ou, "sm");
         $("threadName").textContent = ou.name;
         $("threadMeta").textContent = "Age " + ou.age;
         $("threadMsgs").innerHTML = "";
         $("threadView").hidden = false;
+        updateThreadMeta();
+
+        thread.userUnsub = db.collection("users").doc(otherId).onSnapshot(function (doc) {
+          if (!doc.exists) return;
+          var d = doc.data(); d.id = doc.id;
+          usersById[otherId] = d;
+          $("threadAvatar").innerHTML = avatarWithDot(d, "sm");
+          updateThreadMeta();
+        }, function () {});
+
+        thread.chatUnsub = ref.onSnapshot(function (doc) {
+          var d = doc.data() || {};
+          var t = !!(d.typing && d.typing[otherId]);
+          if (t !== threadTyping) { threadTyping = t; updateThreadMeta(); }
+        }, function () {});
 
         thread.unsub = ref.collection("messages").orderBy("createdAt", "asc").limit(300)
           .onSnapshot(function (snap) {
@@ -1176,11 +1490,29 @@
       }
 
       function closeThread() {
-        if (thread && thread.unsub) { try { thread.unsub(); } catch (e) {} }
+        if (thread) {
+          setMyTyping(false);
+          if (thread.unsub) { try { thread.unsub(); } catch (e) {} }
+          if (thread.userUnsub) { try { thread.userUnsub(); } catch (e) {} }
+          if (thread.chatUnsub) { try { thread.chatUnsub(); } catch (e) {} }
+        }
+        if (myTypingTimer) { clearTimeout(myTypingTimer); myTypingTimer = null; }
+        threadTyping = false;
         thread = null;
         $("threadView").hidden = true;
       }
       $("threadBack").addEventListener("click", closeThread);
+
+      $("threadInput").addEventListener("input", function () {
+        if (!thread) return;
+        if (this.value.trim()) {
+          setMyTyping(true);
+          if (myTypingTimer) clearTimeout(myTypingTimer);
+          myTypingTimer = setTimeout(function () { setMyTyping(false); }, 2500);
+        } else {
+          setMyTyping(false);
+        }
+      });
 
       $("threadForm").addEventListener("submit", function (ev) {
         ev.preventDefault();
@@ -1189,13 +1521,17 @@
         var text = input.value.trim();
         if (!text) return;
         input.value = "";
+        setMyTyping(false);
+        if (myTypingTimer) { clearTimeout(myTypingTimer); myTypingTimer = null; }
+        var otherId = thread.otherId;
         var ref = db.collection("chats").doc(thread.chatId);
         ref.collection("messages").add({
           senderId: me.id, text: text, createdAt: FV.serverTimestamp()
         }).then(function () {
           var upd = { lastText: text, lastAt: FV.serverTimestamp(), lastSender: me.id };
-          upd["unread." + thread.otherId] = FV.increment(1);
+          upd["unread." + otherId] = FV.increment(1);
           upd["unread." + me.id] = 0;
+          notify(otherId, "message", me.name + " ne message bheja: " + text.slice(0, 60));
           return ref.update(upd);
         }).catch(dbErr);
         input.focus();
@@ -1331,7 +1667,7 @@
         pendingPhoto = null;
         camFilterIdx = 0;
         camSource = "video";
-        $("camSend").textContent = mode === "chat" ? "Chat mein bhejo" : "Post karo";
+        $("camSend").textContent = mode === "chat" ? "Chat mein bhejo" : (mode === "dp" ? "DP lagao" : "Post karo");
         $("cameraView").hidden = false;
         showCamLive();
         applyCamFilter();
@@ -1437,12 +1773,37 @@
           startCamera();
         }
       });
+      function shrinkPhoto(dataUrl, size, done) {
+        var img = new Image();
+        img.onload = function () {
+          var canvas = document.createElement("canvas");
+          canvas.width = size; canvas.height = size;
+          var ctx = canvas.getContext("2d");
+          var s = Math.min(img.naturalWidth, img.naturalHeight);
+          var sx = (img.naturalWidth - s) / 2, sy = (img.naturalHeight - s) / 2;
+          ctx.drawImage(img, sx, sy, s, s, 0, 0, size, size);
+          done(canvas.toDataURL("image/jpeg", 0.72));
+        };
+        img.onerror = function () { done(dataUrl); };
+        img.src = dataUrl;
+      }
+
       $("camSend").addEventListener("click", function () {
         if (!pendingPhoto || !db) return;
         var caption = $("camCaption").value.trim();
         var btn = this;
         btn.disabled = true;
-        if (camMode === "chat" && thread) {
+        if (camMode === "dp") {
+          shrinkPhoto(pendingPhoto, 256, function (small) {
+            db.collection("users").doc(me.id).update({ photo: small }).then(function () {
+              me.photo = small;
+              btn.disabled = false;
+              closeCamera();
+              if (currentTab === "profile") renderProfile();
+              toast("DP lag gayi!");
+            }).catch(function (err) { btn.disabled = false; dbErr(err); });
+          });
+        } else if (camMode === "chat" && thread) {
           var ref = db.collection("chats").doc(thread.chatId);
           ref.collection("messages").add({
             senderId: me.id, text: caption, image: pendingPhoto, createdAt: FV.serverTimestamp()
@@ -1450,6 +1811,7 @@
             var upd = { lastText: caption || "Photo", lastAt: FV.serverTimestamp(), lastSender: me.id };
             upd["unread." + thread.otherId] = FV.increment(1);
             upd["unread." + me.id] = 0;
+            notify(thread.otherId, "message", me.name + " ne ek photo bheja");
             return ref.update(upd);
           }).then(function () {
             btn.disabled = false;
@@ -1545,7 +1907,7 @@
               return;
             }
             var d = doc.data();
-            startSession({ id: doc.id, name: d.name, age: d.age, following: d.following || [], followers: d.followers || [] });
+            startSession({ id: doc.id, name: d.name, age: d.age, photo: d.photo || "", following: d.following || [], followers: d.followers || [] });
             toast("Welcome back, " + d.name + "!");
           })
           .catch(function () {
@@ -1555,6 +1917,12 @@
             authError("Saved login restore nahi ho paya — net check karo, ya naam se login karo.");
           });
       })();
+
+      window.addEventListener("beforeunload", function () { setPresence(false); });
+      document.addEventListener("visibilitychange", function () {
+        if (!me) return;
+        if (document.visibilityState === "visible") setPresence(true);
+      });
 
       if (!db) {
         $("authErr").textContent = "Firebase load nahi ho paya — net connection check karke page refresh karo.";

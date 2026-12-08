@@ -333,6 +333,80 @@
       @media (prefers-color-scheme: dark) {
         .conn-banner { background: #3a2f14; color: #fcd34d; border-color: #6b5510; }
       }
+
+      /* ---------- photo posts & camera ---------- */
+      .post-img { width: 100%; border-radius: 12px; display: block; margin-bottom: 12px; background: var(--surface-2); }
+      .bubble img.bimg { width: 100%; max-width: 230px; border-radius: 12px; display: block; margin-bottom: 5px; }
+      .composer-foot { justify-content: space-between; align-items: center; }
+      .btn-photo {
+        border: 1.5px solid var(--line); background: var(--surface); color: var(--accent);
+        font-weight: 800; font-size: 13.5px; border-radius: 999px; padding: 8px 16px;
+        display: inline-flex; align-items: center; gap: 7px;
+      }
+      .btn-photo svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .thread-form .btn-cam {
+        border: 1.5px solid var(--line); background: var(--bg); color: var(--accent);
+        border-radius: 50%; width: 46px; height: 46px; flex: none;
+        display: flex; align-items: center; justify-content: center; padding: 0;
+      }
+      .thread-form .btn-cam svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+      #cameraView {
+        position: fixed; inset: 0; z-index: 170; background: #0c0a09; color: #fff;
+        display: flex; flex-direction: column; max-width: 680px; margin: 0 auto;
+      }
+      .cam-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; flex: none; }
+      .cam-head b { flex: 1; font-size: 16px; }
+      .cam-icon-btn {
+        border: 0; background: rgba(255,255,255,.12); color: #fff; border-radius: 50%;
+        width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; flex: none; padding: 0;
+      }
+      .cam-icon-btn svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+      .cam-stage { position: relative; flex: 1; overflow: hidden; background: #000; min-height: 0; }
+      .cam-media { position: absolute; inset: 0; }
+      .cam-media video, .cam-media img.cam-src { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      #camOverlay { position: absolute; inset: 0; pointer-events: none; }
+      #camOverlay svg { position: absolute; }
+      #camPreview { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      .cam-msg {
+        position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+        text-align: center; padding: 30px; color: #d6d3d1; font-size: 14.5px; line-height: 1.6;
+      }
+      .cam-filters { display: flex; gap: 12px; overflow-x: auto; padding: 12px 14px 4px; flex: none; scrollbar-width: none; }
+      .cam-filters::-webkit-scrollbar { display: none; }
+      .chip {
+        flex: none; border: 0; background: transparent; color: #e7e5e4; display: flex;
+        flex-direction: column; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; padding: 0; min-height: 0;
+      }
+      .chip .thumb {
+        width: 54px; height: 54px; border-radius: 50%; border: 2.5px solid rgba(255,255,255,.3);
+        overflow: hidden; display: flex; align-items: center; justify-content: center; background: #292524;
+      }
+      .chip .thumb .grad { width: 100%; height: 100%; background: linear-gradient(135deg, #fbbf24, #f472b6 48%, #38bdf8); }
+      .chip .thumb svg { width: 42px; height: auto; }
+      .chip.active { color: #fff; }
+      .chip.active .thumb { border-color: var(--accent); }
+      .cam-controls {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 12px 26px calc(16px + env(safe-area-inset-bottom)); flex: none;
+      }
+      .btn-capture { width: 70px; height: 70px; border-radius: 50%; border: 4px solid #fff; background: rgba(255,255,255,.15); padding: 0; min-height: 0; }
+      .btn-capture:active { background: var(--accent); }
+      .cam-side-btn {
+        border: 0; background: rgba(255,255,255,.12); color: #fff; border-radius: 50%;
+        width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; padding: 0; min-height: 0;
+      }
+      .cam-side-btn svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .cam-review-bar { padding: 12px 14px calc(14px + env(safe-area-inset-bottom)); flex: none; }
+      .cam-review-bar input {
+        width: 100%; border: 1.5px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08);
+        color: #fff; border-radius: 999px; padding: 11px 16px; outline: none; font-size: 15px; margin-bottom: 12px;
+      }
+      .cam-review-bar input::placeholder { color: #a8a29e; }
+      .cam-review-actions { display: flex; gap: 10px; }
+      .btn-retake { flex: 1; border: 1.5px solid rgba(255,255,255,.35); background: transparent; color: #fff; font-weight: 800; border-radius: 999px; padding: 12px; font-size: 14.5px; }
+      .btn-send-photo { flex: 2; border: 0; background: var(--accent); color: #fff; font-weight: 800; border-radius: 999px; padding: 12px; font-size: 14.5px; }
+      .btn-send-photo:disabled { opacity: .55; }
     </style>
   </head>
   <body>
@@ -410,6 +484,10 @@
               <textarea id="composerText" placeholder="Kuch share karo…" maxlength="500" rows="2"></textarea>
             </div>
             <div class="composer-foot">
+              <button class="btn-photo" id="composerPhotoBtn" type="button">
+                <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                Photo + Filter
+              </button>
               <button class="btn-post" id="postBtn" type="button">Post karo</button>
             </div>
           </div>
@@ -470,11 +548,51 @@
       </div>
       <div id="threadMsgs"></div>
       <form class="thread-form" id="threadForm" autocomplete="off">
+        <button class="btn-cam" id="threadPhotoBtn" type="button" aria-label="Photo bhejo">
+          <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </button>
         <input id="threadInput" type="text" placeholder="Message likho…" maxlength="1000" />
         <button id="threadSend" type="submit" aria-label="Bhejo">
           <svg viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
         </button>
       </form>
+    </div>
+
+    <!-- ================= CAMERA ================= -->
+    <div id="cameraView" hidden>
+      <div class="cam-head">
+        <button class="cam-icon-btn" id="camClose" type="button" aria-label="Band karo">
+          <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+        <b>Camera — photo lo, filter lagao</b>
+      </div>
+      <div class="cam-stage" id="camStage">
+        <div class="cam-media" id="camMedia">
+          <video id="camVideo" autoplay playsinline muted></video>
+          <img id="camImg" class="cam-src" alt="" hidden />
+          <div id="camOverlay"></div>
+        </div>
+        <img id="camPreview" alt="Clicked photo" hidden />
+        <div class="cam-msg" id="camMsg" hidden></div>
+      </div>
+      <div class="cam-filters" id="camFilters"></div>
+      <div class="cam-controls" id="camControls">
+        <button class="cam-side-btn" id="camGallery" type="button" aria-label="Gallery se photo chuno">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>
+        </button>
+        <button class="btn-capture" id="camCapture" type="button" aria-label="Photo click karo"></button>
+        <button class="cam-side-btn" id="camFlip" type="button" aria-label="Camera badlo (aage/peeche)">
+          <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        </button>
+      </div>
+      <div class="cam-review-bar" id="camReviewBar" hidden>
+        <input id="camCaption" type="text" maxlength="300" placeholder="Caption likho (chaaho to)…" />
+        <div class="cam-review-actions">
+          <button class="btn-retake" id="camRetake" type="button">Dobara lo</button>
+          <button class="btn-send-photo" id="camSend" type="button">Post karo</button>
+        </div>
+      </div>
+      <input type="file" id="camFile" accept="image/*" hidden />
     </div>
 
     <script>
@@ -788,7 +906,8 @@
             '<div class="who"><b data-act="profile" data-user="' + p.authorId + '" style="cursor:pointer">' + esc(authorName) + "</b>" +
             "<span>" + fmtTime(p.createdAt) + "</span></div>" +
           "</div>" +
-          '<p class="post-text">' + esc(p.text) + "</p>" +
+          (p.image ? '<img class="post-img" src="' + esc(p.image) + '" alt="Photo post" loading="lazy" />' : "") +
+          (p.text ? '<p class="post-text">' + esc(p.text) + "</p>" : "") +
           '<div class="post-actions">' +
             '<button type="button" data-act="like" class="' + (liked ? "liked" : "") + '">' + HEART + "<span>" + (p.likes || []).length + "</span> Like</button>" +
             '<button type="button" data-act="comments">' + BUBBLE + "<span>" + (p.commentsCount || 0) + "</span> Comments</button>" +
@@ -1041,7 +1160,10 @@
               snap.forEach(function (doc) {
                 var m = doc.data();
                 var mine = m.senderId === me.id;
-                html += '<div class="bubble ' + (mine ? "mine" : "theirs") + '">' + esc(m.text) +
+                var inner = "";
+                if (m.image) inner += '<img class="bimg" src="' + esc(m.image) + '" alt="Photo" loading="lazy" />';
+                if (m.text) inner += esc(m.text);
+                html += '<div class="bubble ' + (mine ? "mine" : "theirs") + '">' + inner +
                   '<span class="btime">' + fmtClock(m.createdAt) + "</span></div>";
               });
             }
@@ -1078,6 +1200,276 @@
         }).catch(dbErr);
         input.focus();
       });
+
+      /* ---------------- camera + filters ---------------- */
+      var HEART_PATH = "M12 21C7 16.5 2 12.8 2 8.6 2 5.2 4.6 3 7.6 3c1.9 0 3.5 1 4.4 2.4C12.9 4 14.5 3 16.4 3 19.4 3 22 5.2 22 8.6c0 4.2-5 7.9-10 12.4Z";
+      var OVERLAYS = {
+        dog: {
+          vb: "0 0 300 130", vbW: 300, vbH: 130, x: 4, y: 2, w: 92,
+          inner: '<path d="M58 6C24 16 8 66 20 102c8 24 36 28 48 6C79 87 76 38 68 14 66 7 62 4 58 6Z" fill="#7c4a21"/>' +
+                 '<path d="M242 6c34 10 50 60 38 96-8 24-36 28-48 6-11-21-8-70 0-94 2-7 6-10 10-8Z" fill="#7c4a21"/>' +
+                 '<path d="M57 30c-16 10-24 42-17 66 4 13 18 14 24 1 7-16 5-48-1-64-2-5-4-5-6-3Z" fill="#a9743f"/>' +
+                 '<path d="M243 30c16 10 24 42 17 66-4 13-18 14-24 1-7-16-5-48 1-64 2-5 4-5 6-3Z" fill="#a9743f"/>'
+        },
+        crown: {
+          vb: "0 0 200 110", vbW: 200, vbH: 110, x: 32, y: 1, w: 36,
+          inner: '<path d="M28 92 16 22l44 34L100 10l40 46 44-34-12 70Z" fill="#f7b731" stroke="#d98e04" stroke-width="5" stroke-linejoin="round"/>' +
+                 '<rect x="28" y="86" width="144" height="13" rx="6" fill="#d98e04"/>' +
+                 '<circle cx="100" cy="42" r="8" fill="#e84393"/><circle cx="48" cy="66" r="6.5" fill="#2d98da"/><circle cx="152" cy="66" r="6.5" fill="#2d98da"/>'
+        },
+        glasses: {
+          vb: "0 0 320 120", vbW: 320, vbH: 120, x: 9, y: 29, w: 82,
+          inner: '<path d="M6 26 56 40M314 26 264 40" stroke="#14181d" stroke-width="11" stroke-linecap="round"/>' +
+                 '<path d="M143 52c6-7 28-7 34 0" stroke="#14181d" stroke-width="10" fill="none" stroke-linecap="round"/>' +
+                 '<rect x="46" y="34" width="98" height="72" rx="30" fill="#14181d"/>' +
+                 '<rect x="176" y="34" width="98" height="72" rx="30" fill="#14181d"/>' +
+                 '<path d="M66 52l34 36M84 46l34 36" stroke="#ffffff" stroke-opacity=".28" stroke-width="9" stroke-linecap="round"/>' +
+                 '<path d="M196 52l34 36" stroke="#ffffff" stroke-opacity=".28" stroke-width="9" stroke-linecap="round"/>'
+        },
+        hearts: {
+          vb: "0 0 300 120", vbW: 300, vbH: 120, x: 3, y: 1, w: 94,
+          inner: '<g fill="#ff5e8a"><path transform="translate(14 4) scale(1.6)" d="' + HEART_PATH + '"/>' +
+                 '<path transform="translate(250 0) scale(1.25)" d="' + HEART_PATH + '"/>' +
+                 '<path transform="translate(264 56) scale(.85)" d="' + HEART_PATH + '"/>' +
+                 '<path transform="translate(4 58) scale(.95)" d="' + HEART_PATH + '"/></g>' +
+                 '<g fill="#ffb3c9"><path transform="translate(118 0) scale(.7)" d="' + HEART_PATH + '"/>' +
+                 '<path transform="translate(172 10) scale(.55)" d="' + HEART_PATH + '"/></g>'
+        }
+      };
+      var FILTERS = [
+        { name: "Normal", css: "", overlay: null },
+        { name: "B&W", css: "grayscale(1)", overlay: null },
+        { name: "Sepia", css: "sepia(0.85)", overlay: null },
+        { name: "Warm", css: "sepia(0.35) saturate(1.45) hue-rotate(-12deg) brightness(1.06)", overlay: null },
+        { name: "Cool", css: "saturate(0.85) hue-rotate(18deg) brightness(1.06) contrast(1.05)", overlay: null },
+        { name: "Vintage", css: "sepia(0.5) contrast(0.92) brightness(1.08) saturate(0.75)", overlay: null },
+        { name: "Vivid", css: "saturate(1.65) contrast(1.12)", overlay: null },
+        { name: "Dog Ears", css: "saturate(1.15)", overlay: "dog" },
+        { name: "Crown", css: "", overlay: "crown" },
+        { name: "Shades", css: "contrast(1.05)", overlay: "glasses" },
+        { name: "Hearts", css: "saturate(1.2) brightness(1.05)", overlay: "hearts" }
+      ];
+      var camStream = null, camFacing = "user", camMode = "post", camSource = "video";
+      var camFilterIdx = 0, pendingPhoto = null, overlayImgCache = {};
+
+      function renderCamChips() {
+        $("camFilters").innerHTML = FILTERS.map(function (f, i) {
+          var thumb;
+          if (f.overlay) {
+            var d = OVERLAYS[f.overlay];
+            thumb = '<span class="thumb"><svg viewBox="' + d.vb + '">' + d.inner + "</svg></span>";
+          } else {
+            thumb = '<span class="thumb"><span class="grad" style="filter:' + (f.css || "none") + '"></span></span>';
+          }
+          return '<button type="button" class="chip' + (i === camFilterIdx ? " active" : "") + '" data-chip="' + i + '">' + thumb + "<span>" + f.name + "</span></button>";
+        }).join("");
+      }
+      function applyCamFilter() {
+        var f = FILTERS[camFilterIdx];
+        $("camVideo").style.filter = f.css || "";
+        $("camImg").style.filter = f.css || "";
+        var ov = $("camOverlay");
+        if (f.overlay) {
+          var d = OVERLAYS[f.overlay];
+          ov.innerHTML = '<svg viewBox="' + d.vb + '" style="left:' + d.x + "%;top:" + d.y + "%;width:" + d.w + '%">' + d.inner + "</svg>";
+        } else {
+          ov.innerHTML = "";
+        }
+        renderCamChips();
+      }
+      $("camFilters").addEventListener("click", function (ev) {
+        var b = ev.target.closest ? ev.target.closest("[data-chip]") : null;
+        if (!b) return;
+        camFilterIdx = parseInt(b.getAttribute("data-chip"), 10) || 0;
+        applyCamFilter();
+      });
+
+      function showCamMsg(msg) {
+        var el = $("camMsg");
+        el.textContent = msg;
+        el.hidden = false;
+      }
+      function stopCamera() {
+        if (camStream) {
+          camStream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
+          camStream = null;
+        }
+        var v = $("camVideo");
+        if (v) v.srcObject = null;
+      }
+      function startCamera() {
+        stopCamera();
+        $("camMsg").hidden = true;
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showCamMsg("Is browser mein camera nahi khul paya. Neeche-left wale gallery button se photo chun sakte ho — filter us par bhi lagega.");
+          return;
+        }
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: camFacing }, audio: false })
+          .then(function (stream) {
+            camStream = stream;
+            camSource = "video";
+            var v = $("camVideo");
+            v.srcObject = stream;
+            v.hidden = false;
+            $("camImg").hidden = true;
+            $("camMsg").hidden = true;
+            $("camMedia").style.transform = camFacing === "user" ? "scaleX(-1)" : "";
+          })
+          .catch(function () {
+            showCamMsg("Camera ki permission nahi mili. Browser settings mein camera allow karo — ya neeche-left wale gallery button se photo chun lo.");
+          });
+      }
+      function showCamLive() {
+        $("camPreview").hidden = true;
+        $("camReviewBar").hidden = true;
+        $("camFilters").hidden = false;
+        $("camControls").hidden = false;
+        $("camMedia").hidden = false;
+      }
+      function openCamera(mode) {
+        camMode = mode;
+        pendingPhoto = null;
+        camFilterIdx = 0;
+        camSource = "video";
+        $("camSend").textContent = mode === "chat" ? "Chat mein bhejo" : "Post karo";
+        $("cameraView").hidden = false;
+        showCamLive();
+        applyCamFilter();
+        startCamera();
+      }
+      function closeCamera() {
+        stopCamera();
+        pendingPhoto = null;
+        $("cameraView").hidden = true;
+      }
+      $("camClose").addEventListener("click", closeCamera);
+      $("camFlip").addEventListener("click", function () {
+        camFacing = camFacing === "user" ? "environment" : "user";
+        if (camSource === "video") startCamera();
+      });
+      $("camGallery").addEventListener("click", function () { $("camFile").click(); });
+      $("camFile").addEventListener("change", function () {
+        var file = this.files && this.files[0];
+        this.value = "";
+        if (!file) return;
+        stopCamera();
+        camSource = "image";
+        var img = $("camImg");
+        img.src = URL.createObjectURL(file);
+        img.hidden = false;
+        $("camVideo").hidden = true;
+        $("camMedia").style.transform = "";
+        $("camMsg").hidden = true;
+      });
+
+      function loadOverlayImg(key, cb) {
+        if (overlayImgCache[key]) { cb(overlayImgCache[key]); return; }
+        var d = OVERLAYS[key];
+        var img = new Image();
+        img.onload = function () { overlayImgCache[key] = img; cb(img); };
+        img.onerror = function () { cb(null); };
+        img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + d.vb + '">' + d.inner + "</svg>");
+      }
+      function encodePhoto(canvas) {
+        var url = canvas.toDataURL("image/jpeg", 0.72);
+        if (url.length > 850000) url = canvas.toDataURL("image/jpeg", 0.5);
+        return url;
+      }
+      function capturePhoto(done) {
+        var isVideo = camSource === "video";
+        var el = isVideo ? $("camVideo") : $("camImg");
+        var sw = isVideo ? el.videoWidth : el.naturalWidth;
+        var sh = isVideo ? el.videoHeight : el.naturalHeight;
+        if (!sw || !sh) { done(null); return; }
+        var stage = $("camStage");
+        var A = stage.clientWidth / Math.max(1, stage.clientHeight);
+        var cw, ch, sx, sy;
+        if (sw / sh > A) { ch = sh; cw = sh * A; sx = (sw - cw) / 2; sy = 0; }
+        else { cw = sw; ch = sw / A; sx = 0; sy = (sh - ch) / 2; }
+        var scale = Math.min(1, 900 / Math.max(cw, ch));
+        var W = Math.max(2, Math.round(cw * scale)), H = Math.max(2, Math.round(ch * scale));
+        var canvas = document.createElement("canvas");
+        canvas.width = W; canvas.height = H;
+        var ctx = canvas.getContext("2d");
+        if (isVideo && camFacing === "user") { ctx.translate(W, 0); ctx.scale(-1, 1); }
+        var f = FILTERS[camFilterIdx];
+        try { ctx.filter = f.css || "none"; } catch (e) {}
+        ctx.drawImage(el, sx, sy, cw, ch, 0, 0, W, H);
+        try { ctx.filter = "none"; } catch (e) {}
+        function finish() { done(encodePhoto(canvas)); }
+        if (f.overlay) {
+          loadOverlayImg(f.overlay, function (img) {
+            if (img) {
+              var d = OVERLAYS[f.overlay];
+              var ow = (d.w / 100) * W;
+              var oh = ow * (d.vbH / d.vbW);
+              ctx.drawImage(img, (d.x / 100) * W, (d.y / 100) * H, ow, oh);
+            }
+            finish();
+          });
+        } else {
+          finish();
+        }
+      }
+      $("camCapture").addEventListener("click", function () {
+        capturePhoto(function (dataUrl) {
+          if (!dataUrl) { toast("Photo nahi ban payi — camera taiyaar hone do, phir try karo", true); return; }
+          pendingPhoto = dataUrl;
+          stopCamera();
+          var pv = $("camPreview");
+          pv.src = dataUrl;
+          pv.hidden = false;
+          $("camMedia").hidden = true;
+          $("camMsg").hidden = true;
+          $("camFilters").hidden = true;
+          $("camControls").hidden = true;
+          $("camReviewBar").hidden = false;
+          $("camCaption").value = "";
+        });
+      });
+      $("camRetake").addEventListener("click", function () {
+        pendingPhoto = null;
+        showCamLive();
+        if (camSource === "image") {
+          $("camImg").hidden = false;
+          $("camVideo").hidden = true;
+        } else {
+          startCamera();
+        }
+      });
+      $("camSend").addEventListener("click", function () {
+        if (!pendingPhoto || !db) return;
+        var caption = $("camCaption").value.trim();
+        var btn = this;
+        btn.disabled = true;
+        if (camMode === "chat" && thread) {
+          var ref = db.collection("chats").doc(thread.chatId);
+          ref.collection("messages").add({
+            senderId: me.id, text: caption, image: pendingPhoto, createdAt: FV.serverTimestamp()
+          }).then(function () {
+            var upd = { lastText: caption || "Photo", lastAt: FV.serverTimestamp(), lastSender: me.id };
+            upd["unread." + thread.otherId] = FV.increment(1);
+            upd["unread." + me.id] = 0;
+            return ref.update(upd);
+          }).then(function () {
+            btn.disabled = false;
+            closeCamera();
+            toast("Photo bhej diya!");
+          }).catch(function (err) { btn.disabled = false; dbErr(err); });
+        } else {
+          db.collection("posts").add({
+            authorId: me.id, authorName: me.name, text: caption, image: pendingPhoto,
+            likes: [], commentsCount: 0, createdAt: FV.serverTimestamp()
+          }).then(function () {
+            btn.disabled = false;
+            closeCamera();
+            switchTab("feed");
+            toast("Photo post ho gaya!");
+          }).catch(function (err) { btn.disabled = false; dbErr(err); });
+        }
+      });
+      $("composerPhotoBtn").addEventListener("click", function () { openCamera("post"); });
+      $("threadPhotoBtn").addEventListener("click", function () { if (thread) openCamera("chat"); });
 
       /* ---------------- install (PWA) ---------------- */
       if ("serviceWorker" in navigator && /^https?:$/.test(window.location.protocol)) {
